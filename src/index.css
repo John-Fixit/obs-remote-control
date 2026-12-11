@@ -1,0 +1,66 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink-950: oklch(0.155 0.012 262);
+  --color-ink-900: oklch(0.195 0.014 262);
+  --color-ink-850: oklch(0.225 0.015 262);
+  --color-ink-800: oklch(0.27 0.016 262);
+  --color-ink-700: oklch(0.36 0.018 262);
+  --color-ink-500: oklch(0.58 0.02 262);
+  --color-ink-300: oklch(0.8 0.014 262);
+  --color-ink-100: oklch(0.95 0.006 262);
+
+  --color-signal-400: oklch(0.82 0.12 192);
+  --color-signal-300: oklch(0.88 0.1 192);
+  --color-signal-900: oklch(0.3 0.05 192);
+
+  --color-alert-400: oklch(0.72 0.16 25);
+  --color-alert-950: oklch(0.22 0.05 25);
+  --color-caution-300: oklch(0.87 0.12 85);
+  --color-caution-400: oklch(0.8 0.14 80);
+  --color-caution-950: oklch(0.22 0.04 80);
+
+  /* OBS convention: red = Program (live), green = Preview. */
+  --color-live-400: oklch(0.66 0.21 25);
+  --color-live-950: oklch(0.24 0.07 25);
+  --color-preview-400: oklch(0.8 0.17 150);
+  --color-preview-950: oklch(0.24 0.05 150);
+
+  --animate-fade-in: fade-in 220ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: var(--color-ink-950);
+  /* No pull-to-refresh: a fast swipe down mid-service must not reload the page. */
+  overscroll-behavior-y: none;
+}
+
+/* One-handed use: no double-tap zoom on controls, and no text selection or callout on a long press. */
+button,
+summary {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body {
+  @apply text-ink-100 antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
