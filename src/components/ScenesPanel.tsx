@@ -1,14 +1,22 @@
 import { useState } from 'react'
+import { useSceneLayout } from '../hooks/useSceneLayout'
 import { useScenes } from '../hooks/useScenes'
 import { useStuckTransition, type TBarAction } from '../hooks/useStuckTransition'
 import { ConfirmDialog, type ConfirmRequest } from './ConfirmDialog'
 import { ErrorMessage } from './ErrorMessage'
 import { SceneMonitors } from './SceneMonitors'
 import { SceneButton, type SceneRole } from './SceneButton'
+import { SceneLayoutSwitch } from './SceneLayoutSwitch'
 import { StuckTransitionWarning } from './StuckTransitionWarning'
 import { TransitionBar } from './TransitionBar'
 
 const SKELETON_COUNT = 6
+
+const LIST_STYLES = {
+  grid: { list: 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4', skeleton: 'h-28' },
+  compact: { list: 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4', skeleton: 'h-16' },
+  list: { list: 'flex flex-col gap-2 sm:max-w-3xl', skeleton: 'h-16' },
+} as const
 
 // Both change what Live shows, so both ask first.
 const TBAR_QUESTIONS: Record<TBarAction, ConfirmRequest> = {
@@ -33,6 +41,8 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
   const { snapshot, loadError, pendingScene, isTransitioning, actionError, selectScene, transition, retry, dismissActionError } =
     useScenes()
 
+  const { layout, setLayout } = useSceneLayout()
+  const listStyles = LIST_STYLES[layout]
   const studioMode = snapshot?.studioMode ?? false
   const stuckTransition = useStuckTransition(studioMode, disabled)
   const [confirmingTBar, setConfirmingTBar] = useState<TBarAction | null>(null)
@@ -47,22 +57,23 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
 
   return (
     <section aria-labelledby="scenes-title" className="mt-6 sm:mt-8">
-      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
+      <div className="flex items-center justify-between gap-4">
         <h1 id="scenes-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
           Scenes
         </h1>
-        {snapshot && (
-          <p className="text-sm text-ink-300">
-            {studioMode ? (
-              <>
-                <span className="font-semibold text-preview-400">Studio Mode</span> · tap to preview, then transition
-              </>
-            ) : (
-              'Tap a scene to put it live'
-            )}
-          </p>
-        )}
+        <SceneLayoutSwitch layout={layout} onChange={setLayout} />
       </div>
+      {snapshot && (
+        <p className="mt-2 text-sm text-ink-300">
+          {studioMode ? (
+            <>
+              <span className="font-semibold text-preview-400">Studio Mode</span> · tap to preview, then transition
+            </>
+          ) : (
+            'Tap a scene to put it live'
+          )}
+        </p>
+      )}
 
       {!snapshot && loadError && (
         <div className="mt-6 space-y-4">
@@ -78,9 +89,9 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
       )}
 
       {!snapshot && !loadError && (
-        <ul aria-label="Loading scenes" aria-busy="true" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ul aria-label="Loading scenes" aria-busy="true" className={`mt-6 ${listStyles.list}`}>
           {Array.from({ length: SKELETON_COUNT }, (_, index) => (
-            <li key={index} className="h-28 rounded-2xl bg-ink-900 motion-safe:animate-pulse" />
+            <li key={index} className={`${listStyles.skeleton} rounded-2xl bg-ink-900 motion-safe:animate-pulse`} />
           ))}
         </ul>
       )}
@@ -101,12 +112,13 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
       )}
 
       {snapshot && snapshot.scenes.length > 0 && (
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <ul className={`mt-6 ${listStyles.list}`}>
           {snapshot.scenes.map((name) => (
             <li key={name}>
               <SceneButton
                 name={name}
                 role={roleOf(name)}
+                layout={layout}
                 isPending={pendingScene === name}
                 disabled={disabled}
                 onSelect={selectScene}

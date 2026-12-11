@@ -83,3 +83,25 @@ export function saveThumbnailSettings(settings: ThumbnailSettings): void {
     // Storage can be unavailable. The choice then lasts until the page closes.
   }
 }
+
+const SCENE_LAYOUT_KEY = 'obs-remote.scene-layout'
+
+export type SceneLayout = 'grid' | 'compact' | 'list'
+
+/** Grid unless this phone chose another layout. */
+export function loadSceneLayout(): SceneLayout {
+  try {
+    const saved = localStorage.getItem(SCENE_LAYOUT_KEY)
+    return saved === 'compact' || saved === 'list' ? saved : 'grid'
+  } catch {
+    return 'grid'
+  }
+}
+
+export function saveSceneLayout(layout: SceneLayout): void {
+  try {
+    localStorage.setItem(SCENE_LAYOUT_KEY, layout)
+  } catch {
+    // Storage can be unavailable. The choice then lasts until the page closes.
+  }
+}
