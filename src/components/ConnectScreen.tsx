@@ -12,6 +12,7 @@ import { TextField } from './TextField'
 interface FieldErrors {
   host?: string
   port?: string
+  password?: string
 }
 
 export function ConnectScreen() {
@@ -25,6 +26,7 @@ export function ConnectScreen() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const hostRef = useRef<HTMLInputElement>(null)
   const portRef = useRef<HTMLInputElement>(null)
+  const passwordRef = useRef<HTMLInputElement>(null)
 
   const isConnecting = state.status === 'connecting'
   const failure = state.status === 'disconnected' ? state.failure : null
@@ -33,19 +35,23 @@ export function ConnectScreen() {
     event.preventDefault()
     const hostCheck = validateHost(host)
     const portCheck = validatePort(port)
+    const passwordMissing = password === ''
     setErrors({
       host: hostCheck.ok ? undefined : hostCheck.message,
       port: portCheck.ok ? undefined : portCheck.message,
+      password: passwordMissing ? 'Enter the OBS password. It is under Show Connect Info on the laptop.' : undefined,
     })
+    // Nothing is sent to OBS until all three fields are filled in correctly.
     if (!hostCheck.ok) return hostRef.current?.focus()
     if (!portCheck.ok) return portRef.current?.focus()
+    if (passwordMissing) return passwordRef.current?.focus()
 
     setHost(hostCheck.value)
     // Auto-connect stays off until these details have actually worked.
     saveConnection({ host: hostCheck.value, port: String(portCheck.value), password, rememberPassword, autoConnect: false })
     void connect({ host: hostCheck.value, port: portCheck.value, password }).then((connected) => {
-      // Only possible when the phone holds everything needed: a saved password, or none at all.
-      if (connected) setAutoConnect(rememberPassword || password === '')
+      // Only possible when the phone holds everything needed, including the password.
+      if (connected) setAutoConnect(rememberPassword)
     })
   }
 
@@ -111,10 +117,14 @@ export function ConnectScreen() {
             </div>
 
             <TextField
+              ref={passwordRef}
               label="Password"
-              hint="Leave empty if authentication is turned off in OBS."
               value={password}
-              onChange={(event) => setPassword(event.target.value)}
+              error={errors.password}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                setErrors((prev) => ({ ...prev, password: undefined }))
+              }}
               type={showPassword ? 'text' : 'password'}
               autoCapitalize="none"
               autoCorrect="off"

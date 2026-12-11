@@ -13,7 +13,8 @@ export function useAutoConnect(): void {
     const saved = loadSavedConnection()
     const host = validateHost(saved.host)
     const port = validatePort(saved.port)
-    if (saved.autoConnect && host.ok && port.ok) {
+    // Same rule as the connect screen: all three details, including the password, must be saved.
+    if (saved.autoConnect && host.ok && port.ok && saved.password !== '') {
       void connect({ host: host.value, port: port.value, password: saved.password })
     }
 
