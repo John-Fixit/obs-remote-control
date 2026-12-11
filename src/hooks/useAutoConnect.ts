@@ -1,0 +1,31 @@
+import { useEffect } from 'react'
+import { validateHost, validatePort } from '../lib/address'
+import { connect, getConnectionState, isFatalFailure, subscribeToConnection } from '../lib/connection'
+import { loadSavedConnection, setAutoConnect } from '../lib/storage'
+
+/**
+ * Connects when the page opens if the last connection succeeded with details saved on this phone
+ * (Chrome may reload a background tab). Turns that off when the user disconnects, stops or
+ * cancels, or when the saved details stop working.
+ */
+export function useAutoConnect(): void {
+  useEffect(() => {
+    const saved = loadSavedConnection()
+    const host = validateHost(saved.host)
+    const port = validatePort(saved.port)
+    if (saved.autoConnect && host.ok && port.ok) {
+      void connect({ host: host.value, port: port.value, password: saved.password })
+    }
+
+    let previousStatus = getConnectionState().status
+    return subscribeToConnection(() => {
+      const current = getConnectionState()
+      const justDisconnected = current.status === 'disconnected' && previousStatus !== 'disconnected'
+      // No failure means the user chose to disconnect; a fatal one means the saved details are wrong.
+      if (justDisconnected && (current.failure === null || isFatalFailure(current.failure))) {
+        setAutoConnect(false)
+      }
+      previousStatus = current.status
+    })
+  }, [])
+}
