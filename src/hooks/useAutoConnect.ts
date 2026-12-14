@@ -6,7 +6,7 @@ import { loadSavedConnection, setAutoConnect } from '../lib/storage'
 /**
  * Connects when the page opens if the last connection succeeded with details saved on this phone
  * (Chrome may reload a background tab). Turns that off when the user disconnects, stops or
- * cancels, or when the saved details stop working.
+ * cancels, when the saved details stop working, or when the laptop kicks this phone.
  */
 export function useAutoConnect(): void {
   useEffect(() => {
@@ -22,7 +22,7 @@ export function useAutoConnect(): void {
     return subscribeToConnection(() => {
       const current = getConnectionState()
       const justDisconnected = current.status === 'disconnected' && previousStatus !== 'disconnected'
-      // No failure means the user chose to disconnect; a fatal one means the saved details are wrong.
+      // No failure means the user chose to disconnect; a fatal one means the saved details are wrong or the laptop kicked this phone.
       if (justDisconnected && (current.failure === null || isFatalFailure(current.failure))) {
         setAutoConnect(false)
       }

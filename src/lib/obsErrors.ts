@@ -5,6 +5,7 @@ import { TimeoutError } from './timeout'
 // obs-websocket v5 WebSocketCloseCode values (not exported by obs-websocket-js).
 const CLOSE_AUTHENTICATION_FAILED = 4009
 const CLOSE_UNSUPPORTED_RPC_VERSION = 4010
+// Sent only by the Kick button in OBS's WebSocket settings. Closing OBS or changing those settings sends 1001.
 const CLOSE_SESSION_INVALIDATED = 4011
 
 // obs-websocket v5 RequestStatus values (not exported by obs-websocket-js).
@@ -30,6 +31,7 @@ export type FailureKind =
   | 'insecure-blocked'
   | 'unsupported-version'
   | 'connection-lost'
+  | 'kicked'
 
 export interface ConnectionFailure extends Notice {
   kind: FailureKind
@@ -127,10 +129,10 @@ export function describeConnectFailure(error: unknown, context: FailureContext):
 export function describeConnectionLost(closeCode?: number): ConnectionFailure {
   if (closeCode === CLOSE_SESSION_INVALIDATED) {
     return {
-      kind: 'connection-lost',
-      title: 'OBS ended this connection',
-      message: 'Someone on the laptop disconnected this phone, or changed the WebSocket settings.',
-      tips: ['If the password was changed, tap Stop and enter the new one.'],
+      kind: 'kicked',
+      title: 'This phone was disconnected from the laptop',
+      message: 'Someone at the OBS laptop removed this phone, so it will not reconnect by itself.',
+      tips: ['If that was a mistake, tap Connect to join again.'],
     }
   }
   return {

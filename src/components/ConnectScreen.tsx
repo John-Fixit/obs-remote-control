@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { useObsConnection } from '../hooks/useObsConnection'
 import { validateHost, validatePort } from '../lib/address'
 import { forgetSavedPassword, loadSavedConnection, saveConnection, setAutoConnect } from '../lib/storage'
@@ -27,6 +27,11 @@ export function ConnectScreen() {
   const hostRef = useRef<HTMLInputElement>(null)
   const portRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
+
+  // The scenes page may have been scrolled down, which would leave the reason for the disconnect out of view.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
 
   const isConnecting = state.status === 'connecting'
   const failure = state.status === 'disconnected' ? state.failure : null

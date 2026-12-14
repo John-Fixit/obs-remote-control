@@ -44,6 +44,7 @@ At the top you should see **● Connected**. The screen stays on while the app i
 | You see | What to do |
 |---|---|
 | **Reconnecting to OBS** (yellow bar at the bottom) | Wait. The app keeps trying by itself. Check that the phone is on the church Wi-Fi and that OBS is still open. Tap **Try now** to retry straight away. |
+| **This phone was disconnected from the laptop** | Someone clicked **Kick** for this phone in OBS (**Tools → WebSocket Server Settings**). If it was a mistake, tap **Connect**. To keep a phone out, change the OBS password as well. |
 | **Can't reach the OBS laptop** | Check that the phone and the laptop are on the **same Wi-Fi** and OBS is open. The laptop's IP may have changed: check **Show Connect Info** again (step 1). |
 | **Wrong password** or **OBS needs a password** | Type the password exactly as shown in **Show Connect Info**. |
 | **Chrome is blocking access to the local network** | Tap the icon left of the address bar → **Permissions** → allow **Local network access**, then reload. |

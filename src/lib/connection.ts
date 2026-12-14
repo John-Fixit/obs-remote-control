@@ -12,13 +12,14 @@ const PERMISSION_PROMPT_TIMEOUT_MS = 60_000
 const HEARTBEAT_INTERVAL_MS = 5_000
 // Wait before each reconnect attempt; the last value repeats.
 const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000, 10_000]
-// Retrying cannot fix these: a person has to change something first.
+// Never retried: a person has to change something first, or removed this phone on purpose.
 const FATAL_FAILURES: ReadonlySet<FailureKind> = new Set([
   'wrong-password',
   'password-required',
   'unsupported-version',
   'permission-blocked',
   'insecure-blocked',
+  'kicked',
 ])
 
 export type ConnectionState =
@@ -92,7 +93,9 @@ function stop(failure: ConnectionFailure | null): void {
 
 function handleConnectionClosed(error: OBSWebSocketError): void {
   obs.off('ConnectionClosed', handleConnectionClosed)
-  beginReconnecting(describeConnectionLost(error.code))
+  const reason = describeConnectionLost(error.code)
+  if (isFatalFailure(reason)) stop(reason)
+  else beginReconnecting(reason)
 }
 
 function beginReconnecting(reason: ConnectionFailure): void {
@@ -136,7 +139,7 @@ async function attemptReconnect(): Promise<void> {
     if (id !== attemptId || state.status !== 'reconnecting') return
 
     const failure = describeConnectFailure(error, { address, hadPassword: params.password.length > 0, permission })
-    if (FATAL_FAILURES.has(failure.kind)) return stop(failure)
+    if (isFatalFailure(failure)) return stop(failure)
     setState({ ...state, reason: failure })
     scheduleRetry()
   }
@@ -183,7 +186,7 @@ function watchWake(on: boolean): void {
   }
 }
 
-/** Failures that need a person to change something; retrying would only repeat them. */
+/** Failures that end the connection until a person taps Connect. */
 export function isFatalFailure(failure: ConnectionFailure): boolean {
   return FATAL_FAILURES.has(failure.kind)
 }
