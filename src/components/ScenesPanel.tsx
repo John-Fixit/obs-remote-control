@@ -7,6 +7,7 @@ import { ErrorMessage } from './ErrorMessage'
 import { SceneMonitors } from './SceneMonitors'
 import { SceneButton, type SceneRole } from './SceneButton'
 import { SceneLayoutSwitch } from './SceneLayoutSwitch'
+import { SourcesSheet } from './SourcesSheet'
 import { StuckTransitionWarning } from './StuckTransitionWarning'
 import { TransitionBar } from './TransitionBar'
 
@@ -46,6 +47,9 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
   const studioMode = snapshot?.studioMode ?? false
   const stuckTransition = useStuckTransition(studioMode, disabled)
   const [confirmingTBar, setConfirmingTBar] = useState<TBarAction | null>(null)
+  const [sourcesScene, setSourcesScene] = useState<string | null>(null)
+  // Close it for good if the scene is renamed or removed on the laptop, so it cannot pop up again later.
+  if (sourcesScene !== null && snapshot && !snapshot.scenes.includes(sourcesScene)) setSourcesScene(null)
   // The question only applies while the slider is still stuck.
   const tBarQuestion = confirmingTBar && stuckTransition.isStuck ? TBAR_QUESTIONS[confirmingTBar] : null
 
@@ -122,6 +126,7 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
                 isPending={pendingScene === name}
                 disabled={disabled}
                 onSelect={selectScene}
+                onShowSources={setSourcesScene}
               />
             </li>
           ))}
@@ -151,6 +156,16 @@ export function ScenesPanel({ disabled }: ScenesPanelProps) {
             />
           )}
         </div>
+      )}
+
+      {sourcesScene !== null && (
+        <SourcesSheet
+          key={sourcesScene}
+          sceneName={sourcesScene}
+          role={roleOf(sourcesScene)}
+          disabled={disabled}
+          onClose={() => setSourcesScene(null)}
+        />
       )}
 
       <ConfirmDialog

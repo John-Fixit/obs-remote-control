@@ -32,6 +32,7 @@ At the top you should see **● Connected**. The screen stays on while the app i
 | To… | Do this |
 |---|---|
 | **Change scene** | **Studio Mode** (laptop shows two pictures): tap a scene to put it in **Preview** (green), check the picture, then tap **Transition to live**. **Without Studio Mode:** tapping a scene puts it **live** (red) straight away. |
+| **Show or hide a source** (lyrics, lower third, logo…) | Tap the **layers** icon on the scene, then the switch beside the source. If the scene is live, the app asks first. |
 | **Mute a microphone** | Open **Audio** and tap the microphone. Red means **muted**. |
 | **Start or stop the stream / recording** | Open **Stream & record**, tap the button, then confirm. A red **LIVE** or **REC** badge shows at the top while it runs. |
 | **Hide the pictures** | Tap **Hide** on a picture. Do this if the laptop or Wi-Fi feels slow. |
